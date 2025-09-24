@@ -1,6 +1,12 @@
 /home/runner/workspace/src/main/java/com/example/demo/user/UserAccount.java
 /home/runner/workspace/src/main/java/com/example/demo/security/UserAccountDetailsService.java
+/home/runner/workspace/src/main/java/com/example/demo/config/MockRabbitConfig.java
 /home/runner/workspace/src/main/java/com/example/demo/config/SecurityConfig.java
+/home/runner/workspace/src/main/java/com/example/demo/config/RabbitConfig.java
+/home/runner/workspace/src/main/java/com/example/demo/messaging/MessageConsumer.java
+/home/runner/workspace/src/main/java/com/example/demo/web/MessageController.java
 /home/runner/workspace/src/main/java/com/example/demo/Application.java
+/home/runner/workspace/src/main/java/com/example/demo/messaging/MessageProducer.java
 /home/runner/workspace/src/main/java/com/example/demo/web/HomeController.java
+/home/runner/workspace/src/main/java/com/example/demo/messaging/SimpleMessageDemo.java
 /home/runner/workspace/src/main/java/com/example/demo/user/UserAccountRepository.java

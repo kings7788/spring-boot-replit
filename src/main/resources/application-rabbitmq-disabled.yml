@@ -1,0 +1,21 @@
+# 配置檔案用於關閉 RabbitMQ 自動配置（模擬環境）
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    # 如果沒有真實的 RabbitMQ 服務器，可以禁用自動配置
+    # 在測試時，我們會使用 RabbitMQ Mock
+  
+  # 為了演示目的，我們使用內存模擬
+  autoconfigure:
+    exclude:
+      # 在沒有真實 RabbitMQ 服務器時，暫時排除自動配置
+      # - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+
+logging:
+  level:
+    com.example.demo.messaging: DEBUG
+    org.springframework.amqp: DEBUG
+    root: INFO

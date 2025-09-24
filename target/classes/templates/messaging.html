@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">RabbitMQ 演示</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; }
+        h1 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        .section { margin: 20px 0; padding: 20px; background: #f8f9fa; border-radius: 5px; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        #messageHistory { max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; background: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 th:text="${heading}">RabbitMQ 模擬演示</h1>
+        
+        <div class="section">
+            <h3>📊 系統狀態</h3>
+            <p>已處理消息數量: <strong><span id="processedCount" th:text="${processedCount}">0</span></strong></p>
+            <p>服務狀態: <span class="status info">RabbitMQ 模擬運行中</span></p>
+            <button onclick="updateStatus()">刷新狀態</button>
+        </div>
+
+        <div class="section">
+            <h3>📤 發送普通消息</h3>
+            <div class="form-group">
+                <label for="messageInput">消息內容:</label>
+                <input type="text" id="messageInput" placeholder="輸入要發送的消息..." />
+            </div>
+            <button onclick="sendMessage()">發送消息</button>
+        </div>
+
+        <div class="section">
+            <h3>🛍️ 發送訂單消息</h3>
+            <div class="form-group">
+                <label for="orderIdInput">訂單ID:</label>
+                <input type="text" id="orderIdInput" placeholder="例如: ORDER-12345" />
+            </div>
+            <div class="form-group">
+                <label for="statusSelect">訂單狀態:</label>
+                <select id="statusSelect">
+                    <option value="PENDING">待處理</option>
+                    <option value="CONFIRMED">已確認</option>
+                    <option value="SHIPPED">已發貨</option>
+                    <option value="DELIVERED">已送達</option>
+                    <option value="CANCELLED">已取消</option>
+                </select>
+            </div>
+            <button onclick="sendOrderMessage()">發送訂單消息</button>
+        </div>
+
+        <div class="section">
+            <h3>📋 消息記錄</h3>
+            <div id="messageHistory"></div>
+            <button onclick="clearHistory()">清除記錄</button>
+        </div>
+    </div>
+
+    <script>
+        let messageCount = 0;
+        
+        function addToHistory(message, type = 'info') {
+            const history = document.getElementById('messageHistory');
+            const timestamp = new Date().toLocaleString('zh-TW');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'status ' + type;
+            messageDiv.innerHTML = `[${timestamp}] ${message}`;
+            history.appendChild(messageDiv);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = document.getElementById('messageInput').value;
+            if (!message.trim()) {
+                addToHistory('錯誤: 消息內容不能為空', 'error');
+                return;
+            }
+
+            addToHistory(`正在發送消息: "${message}"`, 'info');
+            
+            fetch('/messaging/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'message=' + encodeURIComponent(message)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    addToHistory(`✅ ${data.message}`, 'success');
+                    document.getElementById('messageInput').value = '';
+                    messageCount++;
+                    setTimeout(updateStatus, 2000); // 2秒後更新狀態
+                } else {
+                    addToHistory(`❌ ${data.message}`, 'error');
+                }
+            })
+            .catch(error => {
+                addToHistory(`❌ 網絡錯誤: ${error.message}`, 'error');
+            });
+        }
+
+        function sendOrderMessage() {
+            const orderId = document.getElementById('orderIdInput').value;
+            const status = document.getElementById('statusSelect').value;
+            
+            if (!orderId.trim()) {
+                addToHistory('錯誤: 訂單ID不能為空', 'error');
+                return;
+            }
+
+            addToHistory(`正在發送訂單消息: ${orderId} -> ${status}`, 'info');
+
+            fetch('/messaging/send-order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `orderId=${encodeURIComponent(orderId)}&status=${encodeURIComponent(status)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    addToHistory(`✅ ${data.message}`, 'success');
+                    document.getElementById('orderIdInput').value = '';
+                } else {
+                    addToHistory(`❌ ${data.message}`, 'error');
+                }
+            })
+            .catch(error => {
+                addToHistory(`❌ 網絡錯誤: ${error.message}`, 'error');
+            });
+        }
+
+        function updateStatus() {
+            fetch('/messaging/status')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('processedCount').textContent = data.processedMessages;
+                addToHistory(`狀態更新: 已處理 ${data.processedMessages} 個消息`, 'info');
+            })
+            .catch(error => {
+                addToHistory(`❌ 無法更新狀態: ${error.message}`, 'error');
+            });
+        }
+
+        function clearHistory() {
+            document.getElementById('messageHistory').innerHTML = '';
+        }
+
+        // 頁面載入時的初始化
+        window.onload = function() {
+            addToHistory('RabbitMQ 模擬系統已啟動', 'success');
+        };
+        
+        // Enter 鍵發送消息
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        document.getElementById('orderIdInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendOrderMessage();
+            }
+        });
+    </script>
+</body>
+</html>
