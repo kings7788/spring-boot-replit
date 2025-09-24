@@ -85,8 +85,8 @@ localPort = 8080
 externalPort = 80
 
 [[ports]]
-localPort = 42409
-externalPort = 3001
+localPort = 33617
+externalPort = 3002
 
 [deployment]
 build = "mvn clean package -Dmaven.test.skip=true"
