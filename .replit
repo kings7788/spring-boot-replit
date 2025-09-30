@@ -103,3 +103,6 @@ mode = "sequential"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "mvn -q -DskipTests spring-boot:run"
+
+[agent]
+expertMode = true
