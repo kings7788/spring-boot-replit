@@ -5,7 +5,6 @@ run = "cp -r src/main/resources/* target/classes/ && java -Dfile.encoding=UTF-8 
 onBoot = "kill 1"
 entrypoint = "README.md"
 hidden = ["**/*.class"]
-modules = ["nix", "java-graalvm22.3", "web", "bash"]
 
 [env]
 SPRING_PROFILES_ACTIVE="prod"
@@ -32,7 +31,7 @@ start = "jdt-language-server"
 language = "java"
 
 [nix]
-channel = "stable-25_05"
+channel = "stable-22_11"
 
 [debugger]
 support = true
@@ -94,7 +93,7 @@ mode = "sequential"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "\"$M2_HOME\"/bin/mvn spring-boot:run"
+args = "mvn spring-boot:run"
 
 [[workflows.workflow]]
 name = "Run Spring Boot MVC"
@@ -103,4 +102,4 @@ mode = "sequential"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "\"$M2_HOME\"/bin/mvn -q -DskipTests spring-boot:run"
+args = "mvn -q -DskipTests spring-boot:run"
