@@ -5,6 +5,7 @@ run = "cp -r src/main/resources/* target/classes/ && java -Dfile.encoding=UTF-8 
 onBoot = "kill 1"
 entrypoint = "README.md"
 hidden = ["**/*.class"]
+modules = ["nix", "java-graalvm22.3", "web", "bash"]
 
 [env]
 SPRING_PROFILES_ACTIVE="prod"
@@ -31,7 +32,7 @@ start = "jdt-language-server"
 language = "java"
 
 [nix]
-channel = "stable-22_11"
+channel = "stable-25_05"
 
 [debugger]
 support = true
